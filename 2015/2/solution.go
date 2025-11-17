@@ -15,6 +15,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -32,7 +33,7 @@ func partOne(content string) {
 		smallestArea := calculateSmallestSizeArea(length, width, height)
 		counter += area + smallestArea
 	}
-	fmt.Println("Total number of packages:", counter)
+	fmt.Println("Solution for part one:", counter)
 }
 
 func calculateSurfaceArea(length, width, height int) int {
@@ -51,4 +52,30 @@ func min(a, b, c int) int {
 		return b
 	}
 	return c
+}
+
+func partTwo(content string) {
+	lines := strings.SplitSeq(content, "\n")
+	counter := 0
+	for line := range lines {
+		if line == "" {
+			continue
+		}
+		dimensions := strings.Split(line, "x")
+		length, _ := strconv.Atoi(dimensions[0])
+		width, _ := strconv.Atoi(dimensions[1])
+		height, _ := strconv.Atoi(dimensions[2])
+		counter += calc(length, width, height) + length*width*height
+	}
+	fmt.Println("Solution for part two:", counter)
+}
+
+func calc(length, width, height int) int {
+	if length >= width && length >= height {
+		return 2 * (width + height)
+	} else if width >= length && width >= height {
+		return 2 * (length + height)
+	} else {
+		return 2 * (length + width)
+	}
 }
