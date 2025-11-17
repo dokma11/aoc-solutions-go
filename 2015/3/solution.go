@@ -17,6 +17,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -44,4 +45,52 @@ func partOne(content string) {
 		}
 	}
 	fmt.Println("Solution for part one:", len(m))
+}
+
+func partTwo(content string) {
+	m := make(map[Coordinates]int)
+	// Starting coordinates are (0,0)
+	santasCoord := Coordinates{0, 0}
+	m[santasCoord]++
+	robotsCoord := Coordinates{0, 0}
+	for i, char := range content {
+		if i%2 == 0 {
+			if char == '^' {
+				// santa goes up
+				santasCoord.y++
+				m[santasCoord]++
+			} else if char == 'v' {
+				// santa goes down
+				santasCoord.y--
+				m[santasCoord]++
+			} else if char == '<' {
+				// santa goes left
+				santasCoord.x--
+				m[santasCoord]++
+			} else if char == '>' {
+				// santa goes right
+				santasCoord.x++
+				m[santasCoord]++
+			}
+		} else {
+			if char == '^' {
+				// robo-santa goes up
+				robotsCoord.y++
+				m[robotsCoord]++
+			} else if char == 'v' {
+				// robo-santa goes down
+				robotsCoord.y--
+				m[robotsCoord]++
+			} else if char == '<' {
+				// robo-santa goes left
+				robotsCoord.x--
+				m[robotsCoord]++
+			} else if char == '>' {
+				// robo-santa goes right
+				robotsCoord.x++
+				m[robotsCoord]++
+			}
+		}
+	}
+	fmt.Println("Solution for part two:", len(m))
 }
