@@ -14,6 +14,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -52,4 +53,39 @@ func partOne(content string) {
 		}
 	}
 	fmt.Println("Solution to part one: ", counter)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+	counter := 0
+	for _, line := range lines {
+		doubleAppearence := false
+		pairDoubleAppearence := false
+		for i := 0; i < len(line)-2; i++ {
+			if line[i] == line[i+2] {
+				doubleAppearence = true
+				break
+			}
+		}
+
+		for i := 0; i < len(line)-3; i++ {
+			pair := line[i : i+2]
+
+			for j := i + 2; j < len(line)-1; j++ {
+				if line[j:j+2] == pair {
+					pairDoubleAppearence = true
+					break
+				}
+			}
+
+			if pairDoubleAppearence {
+				break
+			}
+		}
+
+		if doubleAppearence && pairDoubleAppearence {
+			counter++
+		}
+	}
+	fmt.Println("Solution to part two: ", counter)
 }
