@@ -14,6 +14,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -39,4 +40,26 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Solution for part one:", memoryCharactersCounter-stringCharactersCounter)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+	originalLength := 0
+	encodedLength := 0
+
+	for _, line := range lines {
+		originalLength += len(line)
+
+		encoded := len(line) + 2
+
+		for i := 0; i < len(line); i++ {
+			if line[i] == '\\' || line[i] == '"' {
+				encoded++
+			}
+		}
+
+		encodedLength += encoded
+	}
+
+	fmt.Println("Solution for part two:", encodedLength-originalLength)
 }
