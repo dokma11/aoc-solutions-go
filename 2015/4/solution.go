@@ -16,12 +16,14 @@ func main() {
 	}
 
 	secretKey := strings.TrimSpace(string(inputData))
-	partOne(secretKey)
+	partOneSolution := mine(secretKey, 5)
+	partTwoSolution := mine(secretKey, 6)
+	fmt.Println("Solution for part one: ", partOneSolution)
+	fmt.Println("Solution for part two: ", partTwoSolution)
 }
 
-func partOne(secretKey string) {
-	prefix := strings.Repeat("0", 5)
-	number := 0
+func mine(secretKey string, numberOfZeros int) int {
+	prefix := strings.Repeat("0", numberOfZeros)
 	for i := 1; ; i++ {
 		input := secretKey + strconv.Itoa(i)
 
@@ -30,10 +32,7 @@ func partOne(secretKey string) {
 		hexHash := fmt.Sprintf("%x", hash)
 
 		if strings.HasPrefix(hexHash, prefix) {
-			number = i
-			break
+			return i
 		}
 	}
-
-	fmt.Println("Solution for part one: ", number)
 }
