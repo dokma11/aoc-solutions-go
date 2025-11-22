@@ -80,6 +80,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -94,5 +95,27 @@ func partOne(content string) {
 	}
 
 	result := circuit.getWireValue("a")
-	fmt.Printf("Signal on wire a: %d\n", result)
+	fmt.Println("Solution for part one: ", result)
+}
+
+func partTwo(content string) {
+	circuit := NewCircuit()
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+
+	for _, line := range lines {
+		parts := strings.Split(line, " -> ")
+		wire := parts[1]
+		instruction := parts[0]
+		circuit.instructions[wire] = instruction
+	}
+
+	signalA := circuit.getWireValue("a")
+
+	circuit.wires = make(map[string]uint16)
+	circuit.computed = make(map[string]bool)
+
+	circuit.instructions["b"] = fmt.Sprintf("%d", signalA)
+
+	result := circuit.getWireValue("a")
+	fmt.Println("Solution for part two: ", result)
 }
