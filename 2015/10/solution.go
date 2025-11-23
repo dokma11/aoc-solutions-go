@@ -15,6 +15,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func solve(input string, iterations int) int {
@@ -50,4 +51,9 @@ func solve(input string, iterations int) int {
 func partOne(input string) {
 	result := solve(input, 40)
 	fmt.Println("Solution for part one:", result)
+}
+
+func partTwo(input string) {
+	result := solve(input, 50)
+	fmt.Println("Solution for part two:", result)
 }
