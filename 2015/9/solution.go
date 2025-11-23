@@ -16,6 +16,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -71,6 +72,61 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Shortest distance:", minDistance)
+}
+
+func partTwo(content string) {
+	distances := make(map[string]map[string]int)
+	locations := make(map[string]bool)
+
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+	for _, line := range lines {
+		parts := strings.Split(line, " = ")
+		if len(parts) != 2 {
+			continue
+		}
+
+		distance, err := strconv.Atoi(parts[1])
+		if err != nil {
+			continue
+		}
+
+		cities := strings.Split(parts[0], " to ")
+		if len(cities) != 2 {
+			continue
+		}
+
+		from := cities[0]
+		to := cities[1]
+
+		locations[from] = true
+		locations[to] = true
+
+		if distances[from] == nil {
+			distances[from] = make(map[string]int)
+		}
+		if distances[to] == nil {
+			distances[to] = make(map[string]int)
+		}
+		distances[from][to] = distance
+		distances[to][from] = distance
+	}
+
+	locationList := make([]string, 0, len(locations))
+	for loc := range locations {
+		locationList = append(locationList, loc)
+	}
+
+	maxDistance := 0
+	permutations := generatePermutations(locationList)
+
+	for _, perm := range permutations {
+		dist := calculateRouteDistance(perm, distances)
+		if dist > maxDistance {
+			maxDistance = dist
+		}
+	}
+
+	fmt.Println("Longest distance:", maxDistance)
 }
 
 func generatePermutations(arr []string) [][]string {
