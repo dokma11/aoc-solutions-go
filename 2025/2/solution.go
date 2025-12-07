@@ -15,6 +15,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -65,4 +66,44 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Solution to part one: ", counter)
+}
+
+func partTwo(content string) {
+	ranges := strings.Split(content, ",")
+	counter := 0
+	for _, rng := range ranges {
+		parts := strings.Split(strings.TrimSpace(rng), "-")
+
+		startNum, _ := strconv.Atoi(parts[0])
+		endNum, _ := strconv.Atoi(parts[1])
+
+		for i := startNum; i <= endNum; i++ {
+			iAsString := strconv.Itoa(i)
+			if isRepeatingPattern(iAsString) {
+				counter += i
+			}
+		}
+	}
+
+	fmt.Println("Solution to part two:", counter)
+}
+
+func isRepeatingPattern(s string) bool {
+	n := len(s)
+	for patternLen := 1; patternLen <= n/2; patternLen++ {
+		if n%patternLen == 0 {
+			pattern := s[:patternLen]
+			isValid := true
+			for j := patternLen; j < n; j += patternLen {
+				if s[j:j+patternLen] != pattern {
+					isValid = false
+					break
+				}
+			}
+			if isValid {
+				return true
+			}
+		}
+	}
+	return false
 }
