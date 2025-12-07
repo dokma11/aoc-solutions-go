@@ -15,6 +15,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -48,4 +49,50 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Solution to part one:", counter)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+	counter := 0
+	currentPosition := 50
+
+	for _, line := range lines {
+		if len(line) == 0 {
+			continue
+		}
+
+		direction := line[0]
+		num, err := strconv.Atoi(line[1:])
+		if err != nil {
+			fmt.Println("Error parsing number:", err)
+			continue
+		}
+
+		if direction == 'L' {
+			if currentPosition > 0 {
+				if num >= currentPosition {
+					counter += 1 + (num-currentPosition)/100
+				}
+			} else {
+				counter += num / 100
+			}
+
+			currentPosition = (currentPosition - num) % 100
+			if currentPosition < 0 {
+				currentPosition += 100
+			}
+		} else if direction == 'R' {
+			if currentPosition > 0 {
+				if num >= 100-currentPosition {
+					counter += 1 + (num-(100-currentPosition))/100
+				}
+			} else {
+				counter += num / 100
+			}
+
+			currentPosition = (currentPosition + num) % 100
+		}
+	}
+
+	fmt.Println("Solution to part two:", counter)
 }
