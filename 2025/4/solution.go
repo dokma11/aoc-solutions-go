@@ -14,6 +14,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -49,4 +50,64 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Solution to part one:", accessible)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+	grid := make([][]byte, len(lines))
+	for i, line := range lines {
+		grid[i] = []byte(line)
+	}
+
+	totalRemoved := 0
+
+	for {
+		accessible := findAccessibleRolls(grid)
+
+		if len(accessible) == 0 {
+			break
+		}
+
+		for _, pos := range accessible {
+			grid[pos[0]][pos[1]] = '.'
+			totalRemoved++
+		}
+	}
+
+	fmt.Println("Solution to part two:", totalRemoved)
+}
+
+func findAccessibleRolls(grid [][]byte) [][2]int {
+	accessible := [][2]int{}
+
+	for row := 0; row < len(grid); row++ {
+		for col := 0; col < len(grid[row]); col++ {
+			if grid[row][col] == '@' {
+				adjacentCount := 0
+
+				directions := [][2]int{
+					{-1, -1}, {-1, 0}, {-1, 1},
+					{0, -1}, {0, 1},
+					{1, -1}, {1, 0}, {1, 1},
+				}
+
+				for _, dir := range directions {
+					newRow := row + dir[0]
+					newCol := col + dir[1]
+
+					if newRow >= 0 && newRow < len(grid) &&
+						newCol >= 0 && newCol < len(grid[newRow]) &&
+						grid[newRow][newCol] == '@' {
+						adjacentCount++
+					}
+				}
+
+				if adjacentCount < 4 {
+					accessible = append(accessible, [2]int{row, col})
+				}
+			}
+		}
+	}
+
+	return accessible
 }
