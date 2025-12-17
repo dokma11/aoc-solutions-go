@@ -15,6 +15,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -128,4 +129,106 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Solution for part one: ", counter)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+
+	firstLine := lines[0]
+	secondLine := lines[1]
+	thirdLine := lines[2]
+	fourthLine := lines[3]
+	fifthLine := lines[4]
+
+	firstChars := make([]string, 0)
+	for _, char := range firstLine {
+		firstChars = append(firstChars, string(char))
+	}
+
+	secondChars := make([]string, 0)
+	for _, char := range secondLine {
+		secondChars = append(secondChars, string(char))
+	}
+
+	thirdChars := make([]string, 0)
+	for _, char := range thirdLine {
+		thirdChars = append(thirdChars, string(char))
+	}
+
+	fourthChars := make([]string, 0)
+	for _, char := range fourthLine {
+		fourthChars = append(fourthChars, string(char))
+	}
+
+	opChars := make([]string, 0)
+	for _, char := range fifthLine {
+		opChars = append(opChars, string(char))
+	}
+
+	maxLen := len(firstChars)
+	if len(secondChars) > maxLen {
+		maxLen = len(secondChars)
+	}
+	if len(thirdChars) > maxLen {
+		maxLen = len(thirdChars)
+	}
+	if len(fourthChars) > maxLen {
+		maxLen = len(fourthChars)
+	}
+
+	type Problem struct {
+		numbers []int
+		op      string
+	}
+
+	problems := make([]Problem, 0)
+	currentProblem := Problem{numbers: make([]int, 0)}
+
+	for col := maxLen - 1; col >= 0; col-- {
+		numStr := ""
+		if col < len(firstChars) && firstChars[col] != " " {
+			numStr += firstChars[col]
+		}
+		if col < len(secondChars) && secondChars[col] != " " {
+			numStr += secondChars[col]
+		}
+		if col < len(thirdChars) && thirdChars[col] != " " {
+			numStr += thirdChars[col]
+		}
+		if col < len(fourthChars) && fourthChars[col] != " " {
+			numStr += fourthChars[col]
+		}
+
+		if numStr != "" {
+			num, _ := strconv.Atoi(numStr)
+			currentProblem.numbers = append(currentProblem.numbers, num)
+		}
+
+		if col < len(opChars) && opChars[col] != " " {
+			if len(currentProblem.numbers) > 0 {
+				currentProblem.op = opChars[col]
+				problems = append(problems, currentProblem)
+				currentProblem = Problem{numbers: make([]int, 0)}
+			}
+		}
+	}
+
+	counter := 0
+	for _, problem := range problems {
+		if problem.op == "+" {
+			sum := 0
+			for _, num := range problem.numbers {
+				sum += num
+			}
+			counter += sum
+		} else if problem.op == "*" {
+			product := 1
+			for _, num := range problem.numbers {
+				product *= num
+			}
+			counter += product
+		}
+	}
+
+	fmt.Println("Solution for part two: ", counter)
 }
