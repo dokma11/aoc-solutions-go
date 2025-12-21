@@ -17,6 +17,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 type Point struct {
@@ -148,4 +149,52 @@ func partOne(content string) {
 	result := sizes[0] * sizes[1] * sizes[2]
 
 	fmt.Println("Solution for part one:", result)
+}
+
+func partTwo(content string) {
+	lines := strings.Split(strings.TrimSpace(content), "\n")
+
+	points := make([]Point, 0)
+	for _, line := range lines {
+		if line == "" {
+			continue
+		}
+		parts := strings.Split(line, ",")
+		x, _ := strconv.Atoi(parts[0])
+		y, _ := strconv.Atoi(parts[1])
+		z, _ := strconv.Atoi(parts[2])
+		points = append(points, Point{x, y, z})
+	}
+
+	n := len(points)
+	edges := make([]Edge, 0)
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			dist := distance(points[i], points[j])
+			edges = append(edges, Edge{i, j, dist})
+		}
+	}
+
+	sort.Slice(edges, func(i, j int) bool {
+		return edges[i].distance < edges[j].distance
+	})
+
+	uf := NewUnionFind(n)
+	numCircuits := n
+	var lastEdge Edge
+
+	for _, edge := range edges {
+		if uf.Union(edge.i, edge.j) {
+			numCircuits--
+			lastEdge = edge
+
+			if numCircuits == 1 {
+				break
+			}
+		}
+	}
+
+	result := points[lastEdge.i].x * points[lastEdge.j].x
+
+	fmt.Println("Solution for part two:", result)
 }
