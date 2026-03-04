@@ -14,10 +14,13 @@ func main() {
 		return
 	}
 
-	partOne(string(inputData))
+	graph := buildGraph(string(inputData))
+
+	partOne(graph)
+	partTwo(graph)
 }
 
-func partOne(content string) {
+func buildGraph(content string) map[string][]string {
 	lines := strings.Split(strings.TrimSpace(content), "\n")
 
 	graph := make(map[string][]string, len(lines))
@@ -39,6 +42,10 @@ func partOne(content string) {
 		graph[name] = append(graph[name], destinations...)
 	}
 
+	return graph
+}
+
+func partOne(graph map[string][]string) {
 	memo := make(map[string]*big.Int, len(graph))
 	totalPaths := countPaths("you", graph, memo)
 
@@ -69,5 +76,56 @@ func countPaths(node string, graph map[string][]string, memo map[string]*big.Int
 	}
 
 	memo[node] = sum
+	return sum
+}
+
+func partTwo(graph map[string][]string) {
+	memo := make(map[string]*big.Int, len(graph)*4)
+	totalPaths := countPathsWithConstraints("svr", 0, graph, memo)
+
+	fmt.Println("Solution for part two:", totalPaths.String())
+}
+
+func memoKey(node string, mask uint8) string {
+	return node + "|" + string('0'+mask)
+}
+
+func countPathsWithConstraints(node string, mask uint8, graph map[string][]string, memo map[string]*big.Int) *big.Int {
+	if node == "dac" {
+		mask |= 1
+	}
+	if node == "fft" {
+		mask |= 2
+	}
+
+	key := memoKey(node, mask)
+	if v, ok := memo[key]; ok {
+		return v
+	}
+
+	if node == "out" {
+		var result *big.Int
+		if mask == 3 {
+			result = big.NewInt(1)
+		} else {
+			result = big.NewInt(0)
+		}
+		memo[key] = result
+		return result
+	}
+
+	children, ok := graph[node]
+	if !ok || len(children) == 0 {
+		result := big.NewInt(0)
+		memo[key] = result
+		return result
+	}
+
+	sum := big.NewInt(0)
+	for _, child := range children {
+		sum.Add(sum, countPathsWithConstraints(child, mask, graph, memo))
+	}
+
+	memo[key] = sum
 	return sum
 }
