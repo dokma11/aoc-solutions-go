@@ -3,19 +3,18 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
-// r 1
-// o 2
-// y 3
-// g 4
-// b 5
-// v 6
-
-// a -> current, b -> destination
-// if a < b then steps = b - a
-// if a > b then steps = 6 - a + b
-// if a == b then steps = 6
+// r 0, o 1, y 2, g 3, b 4, v 5
+var colorIndex = map[rune]int{
+	'r': 0,
+	'o': 1,
+	'y': 2,
+	'g': 3,
+	'b': 4,
+	'v': 5,
+}
 
 func main() {
 	inputData, err := os.ReadFile("input.txt")
@@ -24,30 +23,45 @@ func main() {
 		return
 	}
 
-	partOne(string(inputData))
+	content := strings.TrimSpace(string(inputData))
+	partOne(content)
+	partTwo(content)
 }
 
 func partOne(content string) {
-	colors := map[string]int{
-		"r": 1,
-		"o": 2,
-		"y": 3,
-		"g": 4,
-		"b": 5,
-		"v": 6,
+	sum := 0
+	current := 'r'
+	for _, char := range content {
+		if colorIndex[current] < colorIndex[char] {
+			sum += colorIndex[char] - colorIndex[current]
+		} else if colorIndex[current] > colorIndex[char] {
+			sum += 6 - colorIndex[current] + colorIndex[char]
+		} else if colorIndex[current] == colorIndex[char] {
+			sum += 6
+		}
+		current = char
+	}
+	fmt.Println("Part 1:", sum)
+}
+
+func partTwo(content string) {
+	var counts [6]int
+	for _, char := range content {
+		counts[colorIndex[char]]++
 	}
 
 	sum := 0
-	current := "r"
-	for _, char := range content {
-		if colors[string(current)] < colors[string(char)] {
-			sum += colors[string(char)] - colors[string(current)]
-		} else if colors[string(current)] > colors[string(char)] {
-			sum += 6 - colors[string(current)] + colors[string(char)]
-		} else if colors[string(current)] == colors[string(char)] {
-			sum += 6
+	current := colorIndex['r']
+	for range len(content) {
+		for dist := 6; dist >= 1; dist-- {
+			next := (current + dist) % 6
+			if counts[next] > 0 {
+				counts[next]--
+				sum += dist
+				current = next
+				break
+			}
 		}
-		current = string(char)
 	}
-	fmt.Println(sum)
+	fmt.Println("Part 2:", sum)
 }
