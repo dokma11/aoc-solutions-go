@@ -20,13 +20,18 @@ func main() {
 		return
 	}
 
-	partOne(string(inputData))
-	partTwo(string(inputData))
+	pairs, err := countFrequencies(string(inputData))
+	if err != nil {
+		fmt.Println("Error parsing input:", err)
+		return
+	}
+
+	partOne(pairs)
+	partTwo(pairs)
 }
 
-func partOne(content string) {
+func countFrequencies(content string) ([]Pair, error) {
 	lines := strings.Split(strings.TrimSpace(content), "\n")
-
 	counter := make(map[int]int)
 	for _, line := range lines {
 		if line == "" {
@@ -34,8 +39,7 @@ func partOne(content string) {
 		}
 		numValue, err := strconv.Atoi(line)
 		if err != nil {
-			fmt.Println("Error converting line to int:", err)
-			return
+			return nil, err
 		}
 		counter[numValue]++
 	}
@@ -44,59 +48,35 @@ func partOne(content string) {
 	for k, v := range counter {
 		pairs = append(pairs, Pair{Key: k, Value: v})
 	}
-
-	sort.Slice(pairs, func(i, j int) bool {
-		if pairs[i].Value != pairs[j].Value {
-			return pairs[i].Value > pairs[j].Value
-		}
-		return pairs[i].Key < pairs[j].Key
-	})
-
-	product := 1
-	for _, p := range pairs[:3] {
-		product *= p.Key
-	}
-	fmt.Println(product)
-
-	smallerProduct := 1
-	for _, p := range pairs[len(pairs)-3:] {
-		smallerProduct *= p.Key
-	}
-	fmt.Println(smallerProduct)
-
+	return pairs, nil
 }
 
-func partTwo(content string) {
-	lines := strings.Split(strings.TrimSpace(content), "\n")
-
-	counter := make(map[int]int)
-	for _, line := range lines {
-		if line == "" {
-			continue
-		}
-		numValue, err := strconv.Atoi(line)
-		if err != nil {
-			fmt.Println("Error converting line to int:", err)
-			return
-		}
-		counter[numValue]++
-	}
-
-	pairs := make([]Pair, 0, len(counter))
-	for k, v := range counter {
-		pairs = append(pairs, Pair{Key: k, Value: v})
-	}
-
+func sortByFrequency(pairs []Pair, descending bool) {
 	sort.Slice(pairs, func(i, j int) bool {
 		if pairs[i].Value != pairs[j].Value {
-			return pairs[i].Value > pairs[j].Value
+			if descending {
+				return pairs[i].Value > pairs[j].Value
+			}
+			return pairs[i].Value < pairs[j].Value
 		}
 		return pairs[i].Key < pairs[j].Key
 	})
+}
 
+func productOfKeys(pairs []Pair) int {
 	product := 1
-	for _, p := range pairs[len(pairs)-3:] {
+	for _, p := range pairs {
 		product *= p.Key
 	}
-	fmt.Println(product)
+	return product
+}
+
+func partOne(pairs []Pair) {
+	sortByFrequency(pairs, true)
+	fmt.Println(productOfKeys(pairs[:3]))
+}
+
+func partTwo(pairs []Pair) {
+	sortByFrequency(pairs, false)
+	fmt.Println(productOfKeys(pairs[:3]))
 }
