@@ -14,6 +14,7 @@ func main() {
 	}
 
 	partOne(string(inputData))
+	partTwo(string(inputData))
 }
 
 func partOne(content string) {
@@ -38,4 +39,34 @@ func partOne(content string) {
 	}
 
 	fmt.Println("Part 1:", counter)
+}
+
+func isTree(grid []string, r, c int) bool {
+	return r >= 0 && r < len(grid) && c >= 0 && c < len(grid[r]) && grid[r][c] == '#'
+}
+
+func partTwo(content string) {
+	grid := strings.Split(strings.TrimSpace(content), "\n")
+	size := len(grid)
+
+	counter := 0
+	for r := range grid {
+		for c := range grid[r] {
+			if grid[r][c] != '#' {
+				continue
+			}
+			for a := 1; a < size; a++ {
+				for b := 0; b < size; b++ {
+					if !isTree(grid, r+a, c+b) {
+						continue
+					}
+					if isTree(grid, r+a-b, c+b+a) && isTree(grid, r-b, c+a) {
+						counter++
+					}
+				}
+			}
+		}
+	}
+
+	fmt.Println("Part 2:", counter)
 }
