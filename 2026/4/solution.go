@@ -14,6 +14,16 @@ func main() {
 	}
 
 	partOne(string(content))
+	partTwo(string(content))
+}
+
+func partTwo(content string) {
+	var b strings.Builder
+	for _, line := range strings.Split(strings.TrimSpace(content), "\n") {
+		b.WriteString(strings.TrimSpace(line))
+	}
+
+	fmt.Println("Part 2:", minInstructions(b.String()))
 }
 
 func partOne(content string) {
