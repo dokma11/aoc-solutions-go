@@ -20,6 +20,7 @@ func main() {
 	}
 
 	partOne(string(content))
+	partTwo(string(content))
 }
 
 func partOne(input string) {
@@ -52,6 +53,37 @@ func partOne(input string) {
 		sum += n
 	}
 	fmt.Println("Part 1:", sum)
+}
+
+func partTwo(input string) {
+	buttons := strings.Fields(strings.TrimSpace(input))
+
+	queue := []state{{value: 0, presses: 0}}
+	seen := map[int]bool{0: true}
+	reachable := map[int]bool{0: true}
+
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+
+		for _, button := range buttons {
+			next := action(button, cur.value)
+			if digitCount(next) > 4 {
+				next = cur.value
+			}
+			reachable[next] = true
+			if !seen[next] {
+				seen[next] = true
+				queue = append(queue, state{next, cur.presses + 1})
+			}
+		}
+	}
+
+	sum := 0
+	for n := range reachable {
+		sum += n
+	}
+	fmt.Println("Part 2:", sum)
 }
 
 func action(button string, value int) int {
@@ -101,4 +133,8 @@ func parseInt(s string) int {
 		log.Fatal(err)
 	}
 	return n
+}
+
+func digitCount(n int) int {
+	return len(strconv.Itoa(n))
 }
